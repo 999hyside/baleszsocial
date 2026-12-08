@@ -2,142 +2,320 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-    <title>Social Widget</title>
+    <title>Baleszkoo Social Widget</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+        /* Animálható accent szín (OBS Chromium támogatja) */
+        @property --accent {
+            syntax: '<color>';
+            inherits: true;
+            initial-value: #9146FF;
+        }
 
-        * {
-            box-sizing: border-box;
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: transparent;
         }
 
         body {
-            margin: 0;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            background: transparent;
             font-family: 'Plus Jakarta Sans', sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+            overflow: hidden;
+        }
+
+        .wrap {
+            transform: scale(var(--scale, 1));
         }
 
         .widget {
-            display: flex;
-            align-items: center;
-            background: rgba(12, 12, 16, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 0 20px;
-            border-radius: 12px;
-            width: 260px;
-            height: 46px;
+            --accent: #9146FF;
             position: relative;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            width: 290px;
+            height: 60px;
+            border-radius: 16px;
             overflow: hidden;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 45%),
+                rgba(13, 13, 18, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow:
+                0 14px 34px rgba(0, 0, 0, 0.55),
+                0 0 0 1px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: --accent 0.7s ease;
+            animation: enter 0.8s cubic-bezier(.2, .9, .25, 1) both;
+        }
+
+        /* Színes fény a kártya bal oldalán, platformonként vált */
+        .glow {
+            position: absolute;
+            left: -50px;
+            top: -60px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 68%);
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        .stage {
+            position: absolute;
+            left: 13px;
+            right: 64px;
+            top: 0;
+            bottom: 0;
         }
 
         .slide {
             position: absolute;
-            left: 20px;
-            right: 20px;
+            inset: 0;
             display: flex;
             align-items: center;
+            gap: 12px;
             opacity: 0;
-            animation: switch 16s infinite;
+            transform: translateY(16px);
+            filter: blur(5px);
+            transition:
+                opacity 0.5s ease,
+                transform 0.65s cubic-bezier(.2, .85, .25, 1),
+                filter 0.5s ease;
         }
 
-        .slide:nth-child(1) { animation-delay: 0s; }
-        .slide:nth-child(2) { animation-delay: 4s; }
-        .slide:nth-child(3) { animation-delay: 8s; }
-        .slide:nth-child(4) { animation-delay: 12s; }
+        .slide.active {
+            opacity: 1;
+            transform: none;
+            filter: none;
+        }
+
+        .slide.leaving {
+            opacity: 0;
+            transform: translateY(-16px);
+            filter: blur(5px);
+        }
 
         .icon {
-            width: 28px;
-            height: 28px;
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
-            margin-right: 12px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.06);
+            font-size: 17px;
+            color: #fff;
+            background: var(--bg);
+            box-shadow:
+                0 6px 16px -4px var(--shadow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
         }
 
-        .slide:nth-child(1) .icon { color: #9146FF; }
-        .slide:nth-child(2) .icon { color: #FF0000; }
-        .slide:nth-child(3) .icon { color: #E1306C; }
-        .slide:nth-child(4) .icon { color: #ffffff; }
+        .icon.tiktok i {
+            text-shadow: -1.5px -1.5px 0 #25F4EE, 1.5px 1.5px 0 #FE2C55;
+        }
 
         .details {
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
 
         .label {
-            font-size: 8px;
-            font-weight: 700;
+            font-size: 9px;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1.6px;
+            color: var(--accent);
             line-height: 1;
-            margin-bottom: 3px;
+            margin-bottom: 5px;
+            filter: brightness(1.35) saturate(1.1);
         }
 
         .username {
-            font-size: 14px;
+            font-size: 15.5px;
             font-weight: 800;
-            color: #ffffff;
-            letter-spacing: 0.3px;
+            color: #fff;
+            letter-spacing: 0.2px;
             line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        @keyframes switch {
-            0% { opacity: 0; visibility: hidden; }
-            3% { opacity: 1; visibility: visible; }
-            22% { opacity: 1; visibility: visible; }
-            25% { opacity: 0; visibility: hidden; }
-            100% { opacity: 0; visibility: hidden; }
+        /* Pötty-indikátor jobb oldalon */
+        .dots {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 4px;
+        }
+
+        .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.18);
+            transition: width 0.5s cubic-bezier(.2, .85, .25, 1), background 0.5s ease;
+        }
+
+        .dot.active {
+            width: 14px;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        /* Időzítő csík alul */
+        .progress {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, transparent, var(--accent));
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        @keyframes fill {
+            from { width: 0; }
+            to   { width: 100%; }
+        }
+
+        @keyframes enter {
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
+            to   { opacity: 1; transform: none; }
         }
     </style>
 </head>
 <body>
 
-    <div class="widget">
-        <div class="slide">
-            <div class="icon"><i class="fab fa-twitch"></i></div>
-            <div class="details">
-                <span class="label">Twitch</span>
-                <span class="username">Baleszkoo</span>
-            </div>
-        </div>
-
-        <div class="slide">
-            <div class="icon"><i class="fab fa-youtube"></i></div>
-            <div class="details">
-                <span class="label">YouTube</span>
-                <span class="username">Baleszko</span>
-            </div>
-        </div>
-
-        <div class="slide">
-            <div class="icon"><i class="fab fa-instagram"></i></div>
-            <div class="details">
-                <span class="label">Instagram</span>
-                <span class="username">baleszko</span>
-            </div>
-        </div>
-
-        <div class="slide">
-            <div class="icon"><i class="fab fa-tiktok"></i></div>
-            <div class="details">
-                <span class="label">TikTok</span>
-                <span class="username">Baleszko</span>
-            </div>
+    <div class="wrap">
+        <div class="widget" id="widget">
+            <div class="glow"></div>
+            <div class="stage" id="stage"></div>
+            <div class="dots" id="dots"></div>
+            <div class="progress"><span id="bar"></span></div>
         </div>
     </div>
 
     <script>
+        // ====== BEÁLLÍTÁSOK ======
+        const DURATION = 4000; // ms / platform
+
+        const SLIDES = [
+            {
+                platform: 'Twitch',
+                handle: 'Baleszkoo',
+                icon: 'fa-twitch',
+                accent: '#9146FF',
+                bg: 'linear-gradient(135deg, #a970ff 0%, #6441a5 100%)',
+                shadow: 'rgba(145, 70, 255, 0.7)'
+            },
+            {
+                platform: 'YouTube',
+                handle: 'Baleszko',
+                icon: 'fa-youtube',
+                accent: '#FF2D2D',
+                bg: 'linear-gradient(135deg, #ff4e4e 0%, #cc0000 100%)',
+                shadow: 'rgba(255, 0, 0, 0.6)'
+            },
+            {
+                platform: 'Instagram',
+                handle: 'baleszko',
+                icon: 'fa-instagram',
+                accent: '#E1306C',
+                bg: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+                shadow: 'rgba(225, 48, 108, 0.65)'
+            },
+            {
+                platform: 'TikTok',
+                handle: 'Baleszko',
+                icon: 'fa-tiktok',
+                accent: '#25F4EE',
+                bg: 'linear-gradient(135deg, #1c1c22 0%, #050507 100%)',
+                shadow: 'rgba(37, 244, 238, 0.35)',
+                cls: 'tiktok'
+            }
+        ];
+        // =========================
+
+        // Méretezés OBS-hez: ...widget.html?scale=1.5
+        const scale = new URLSearchParams(location.search).get('scale');
+        if (scale) document.documentElement.style.setProperty('--scale', scale);
+
+        const widget = document.getElementById('widget');
+        const stage  = document.getElementById('stage');
+        const dotsEl = document.getElementById('dots');
+        const bar    = document.getElementById('bar');
+
+        const slides = SLIDES.map(s => {
+            const el = document.createElement('div');
+            el.className = 'slide';
+            el.innerHTML = `
+                <div class="icon ${s.cls || ''}" style="--bg:${s.bg};--shadow:${s.shadow}">
+                    <i class="fab ${s.icon}"></i>
+                </div>
+                <div class="details">
+                    <span class="label">${s.platform}</span>
+                    <span class="username">${s.handle}</span>
+                </div>`;
+            stage.appendChild(el);
+            return el;
+        });
+
+        const dots = SLIDES.map(() => {
+            const d = document.createElement('div');
+            d.className = 'dot';
+            dotsEl.appendChild(d);
+            return d;
+        });
+
+        let current = -1;
+
+        function show(i) {
+            const prev = slides[current];
+            if (prev) {
+                prev.classList.remove('active');
+                prev.classList.add('leaving');
+                setTimeout(() => prev.classList.remove('leaving'), 700);
+                dots[current].classList.remove('active');
+            }
+
+            current = i;
+            widget.style.setProperty('--accent', SLIDES[i].accent);
+            slides[i].classList.add('active');
+            dots[i].classList.add('active');
+
+            bar.style.animation = 'none';
+            void bar.offsetWidth;
+            bar.style.animation = `fill ${DURATION}ms linear forwards`;
+
+            setTimeout(() => show((i + 1) % slides.length), DURATION);
+        }
+
+        show(0);
+
+        // 30 percenként frissít (OBS-ben stabilitás miatt)
         setTimeout(() => location.reload(), 1800000);
     </script>
 
